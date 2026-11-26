@@ -1,0 +1,56 @@
+---
+import Layout from 'src/modules/global/layouts/Layout.astro'
+import ContentCard from 'src/modules/global/components/CustomCard/ContentCard.astro'
+import { fetchJobs, MODALITY_LABEL, sourceLabel, type JobOffer } from 'src/modules/jobs/services/jobs.service'
+
+// Rendered per request so new offers show up without a rebuild.
+export const prerender = false
+
+const jobs = await fetchJobs()
+const sections = [
+  { title: 'En español', items: (jobs ?? []).filter((j) => j.language === 'es') },
+  { title: 'En inglés', items: (jobs ?? []).filter((j) => j.language === 'en') },
+].filter((s) => s.items.length)
+
+const tags = (j: JobOffer) =>
+  [j.location, MODALITY_LABEL[j.modality], j.salary, `Fuente: ${sourceLabel(j.source)}`].filter(
+    (t): t is string => Boolean(t),
+  )
+---
+
+<Layout title='Empleos | Share IT' showBackButton>
+  <div class='flex flex-col items-center mb-8 gap-2'>
+    <h1 class='text-4xl font-bold text-center text-white'>Empleos</h1>
+    <span class='text-lg text-center text-gray-400'>Ofertas tech curadas para la comunidad de Share IT.</span>
+  </div>
+
+  {
+    jobs === null ? (
+      <p class='text-center py-12 text-gray-400 text-lg'>No pudimos cargar las ofertas. Probá de nuevo en un rato.</p>
+    ) : sections.length === 0 ? (
+      <p class='text-center py-12 text-gray-400 text-lg'>Aún no hay ofertas publicadas. ¡Vuelve pronto!🚀</p>
+    ) : (
+      sections.map((s) => (
+        <section class='mb-12'>
+          <h2 class='text-2xl font-semibold text-white mb-6'>{s.title}</h2>
+          <div class='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
+            {s.items.map((j) => (
+              <ContentCard
+                target='_blank'
+                rel='noopener noreferrer'
+                title={`${j.title} · ${j.company}`}
+                description={j.summary}
+                tags={tags(j)}
+                date={new Date(j.published_at)}
+                href={j.url}
+              />
+            ))}
+          </div>
+        </section>
+      ))
+    )
+  }
+  <p class='text-center text-sm text-gray-500'>
+    Los resúmenes son de Share IT. Cada oferta enlaza a su publicación original.
+  </p>
+</Layout>
