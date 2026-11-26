@@ -23,7 +23,13 @@ export interface JobOffer {
 export const MODALITY_LABEL: Record<JobModality, string> = { remote: 'Remoto', hybrid: 'Híbrido', onsite: 'Presencial' }
 
 /** Attribution shown next to each offer; sources like Get on Board require their name and a link. */
-const SOURCE_LABEL: Record<string, string> = { getonbrd: 'Get on Board', manual: 'Share IT' }
+const SOURCE_LABEL: Record<string, string> = {
+	getonbrd: 'Get on Board',
+	greenhouse: 'Greenhouse',
+	lever: 'Lever',
+	ashby: 'Ashby',
+	manual: 'Share IT',
+}
 export const sourceLabel = (source: string) => SOURCE_LABEL[source] ?? source
 
 /** Newest first; `null` when the API fails, so the page can tell "no offers" from "unavailable". */
