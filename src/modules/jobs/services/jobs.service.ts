@@ -44,6 +44,7 @@ const SOURCE_LABEL: Record<string, string> = {
 	greenhouse: 'Greenhouse',
 	lever: 'Lever',
 	ashby: 'Ashby',
+	himalayas: 'Himalayas',
 	manual: 'Share IT',
 }
 export const sourceLabel = (source: string) => SOURCE_LABEL[source] ?? source
