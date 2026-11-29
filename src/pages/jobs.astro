@@ -53,7 +53,7 @@ const field = 'bg-transparent border border-[#368beb] rounded-lg px-3 py-2 text-
     </label>
     <label class='flex flex-col gap-1 text-sm text-gray-300'>
       Nivel
-      <select class={`${field} bg-[#0b1120]`} name='seniority'>
+      <select class={`${field} bg-[#0b1120] scheme-dark [&_option]:bg-gray-900`} name='seniority'>
         <option value=''>Todos</option>
         {Object.entries(SENIORITY_LABEL).map(([value, label]) => <option value={value} selected={value === seniority}>{label}</option>)}
       </select>
