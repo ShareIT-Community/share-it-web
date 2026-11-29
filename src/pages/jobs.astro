@@ -30,7 +30,7 @@ const sections = [
 const tags = (j: JobOffer) =>
   [
     j.seniority && SENIORITY_LABEL[j.seniority],
-    j.location,
+    j.location !== MODALITY_LABEL[j.modality] && j.location, // "Remoto" twice says nothing
     MODALITY_LABEL[j.modality],
     j.salary,
     ...(j.stack ?? []).slice(0, 6),
