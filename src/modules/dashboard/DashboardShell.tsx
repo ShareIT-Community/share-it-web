@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
-import { FiAlertCircle, FiArrowUpRight, FiBookOpen, FiCalendar, FiGrid, FiInbox, FiLogOut, FiPlus, FiSearch, FiShield, FiUsers } from 'react-icons/fi'
+import { FiAlertCircle, FiArrowUpRight, FiBookOpen, FiBriefcase, FiCalendar, FiGrid, FiInbox, FiLogOut, FiPlus, FiSearch, FiShield, FiUsers } from 'react-icons/fi'
 import './Dashboard.css'
 
-export type DashboardSection = 'groups' | 'referents' | 'admins' | 'events' | 'resources'
+export type DashboardSection = 'groups' | 'referents' | 'admins' | 'events' | 'resources' | 'jobs'
 export type DashboardLoadState = 'loading' | 'ready' | 'error'
 
 interface Props {
@@ -14,16 +14,18 @@ interface Props {
 	adminCount?: number
 	eventCount?: number
 	resourceCount?: number
+	jobCount?: number
 	children: ReactNode
 }
 
-export default function DashboardShell({ section, onSectionChange, onLogout, groupCount, referentCount, adminCount, eventCount, resourceCount, children }: Props) {
+export default function DashboardShell({ section, onSectionChange, onLogout, groupCount, referentCount, adminCount, eventCount, resourceCount, jobCount, children }: Props) {
 	const sections = [
 		{ id: 'groups' as const, label: 'Grupos', icon: FiGrid, count: groupCount },
 		{ id: 'referents' as const, label: 'Referentes', icon: FiUsers, count: referentCount },
 		{ id: 'admins' as const, label: 'Admins', icon: FiShield, count: adminCount },
 		{ id: 'events' as const, label: 'Eventos', icon: FiCalendar, count: eventCount },
 		{ id: 'resources' as const, label: 'Recursos', icon: FiBookOpen, count: resourceCount },
+		{ id: 'jobs' as const, label: 'Empleos', icon: FiBriefcase, count: jobCount },
 	]
 
 	return (

@@ -1,0 +1,96 @@
+---
+import Layout from 'src/modules/global/layouts/Layout.astro'
+import ContentCard from 'src/modules/global/components/CustomCard/ContentCard.astro'
+import {
+  fetchJobs,
+  isSeniority,
+  MODALITY_LABEL,
+  SENIORITY_LABEL,
+  sourceLabel,
+  type JobOffer,
+} from 'src/modules/jobs/services/jobs.service'
+
+// Rendered per request so new offers show up without a rebuild.
+export const prerender = false
+
+// The search form submits ?stack=react, node.js&seniority=junior (comma-separated: "Power BI" has a space).
+const query = Astro.url.searchParams
+const seniorityParam = query.get('seniority')
+const seniority = isSeniority(seniorityParam) ? seniorityParam : undefined
+const stackText = (query.get('stack') ?? '').trim()
+const stack = stackText.split(',').map((t) => t.trim()).filter(Boolean)
+const filtered = Boolean(seniority || stack.length)
+
+const jobs = await fetchJobs({ seniority, stack })
+const sections = [
+  { title: 'En español', items: (jobs ?? []).filter((j) => j.language === 'es') },
+  { title: 'En inglés', items: (jobs ?? []).filter((j) => j.language === 'en') },
+].filter((s) => s.items.length)
+
+const tags = (j: JobOffer) =>
+  [
+    j.seniority && SENIORITY_LABEL[j.seniority],
+    j.location !== MODALITY_LABEL[j.modality] && j.location, // "Remoto" twice says nothing
+    MODALITY_LABEL[j.modality],
+    j.salary,
+    ...(j.stack ?? []).slice(0, 6),
+    `Fuente: ${sourceLabel(j.source)}`,
+  ].filter((t): t is string => Boolean(t))
+
+const field = 'bg-transparent border border-[#368beb] rounded-lg px-3 py-2 text-white focus:border-[#83d6e7] outline-none'
+---
+
+<Layout title='Empleos | Share IT' showBackButton>
+  <div class='flex flex-col items-center mb-8 gap-2'>
+    <h1 class='text-4xl font-bold text-center text-white'>Empleos</h1>
+    <span class='text-lg text-center text-gray-400'>Ofertas tech curadas para la comunidad de Share IT.</span>
+  </div>
+
+  <form method='get' role='search' aria-label='Filtrar ofertas' class='flex flex-col sm:flex-row sm:items-end justify-center gap-3 mb-10'>
+    <label class='flex flex-col gap-1 text-sm text-gray-300'>
+      Stack
+      <input class={field} type='search' name='stack' value={stackText} placeholder='React, Python, Node.js' />
+    </label>
+    <label class='flex flex-col gap-1 text-sm text-gray-300'>
+      Nivel
+      <select class={`${field} bg-[#0b1120] scheme-dark [&_option]:bg-gray-900`} name='seniority'>
+        <option value=''>Todos</option>
+        {Object.entries(SENIORITY_LABEL).map(([value, label]) => <option value={value} selected={value === seniority}>{label}</option>)}
+      </select>
+    </label>
+    <button type='submit' class='rounded-lg px-4 py-2 bg-[#314aa9] text-white hover:bg-[#368beb] transition-colors'>Buscar</button>
+    {filtered && <a href='/jobs' class='text-center px-4 py-2 text-gray-300 underline'>Limpiar</a>}
+  </form>
+
+  {
+    jobs === null ? (
+      <p class='text-center py-12 text-gray-400 text-lg'>No pudimos cargar las ofertas. Probá de nuevo en un rato.</p>
+    ) : sections.length === 0 && filtered ? (
+      <p class='text-center py-12 text-gray-400 text-lg'>No hay ofertas con esos filtros por ahora.</p>
+    ) : sections.length === 0 ? (
+      <p class='text-center py-12 text-gray-400 text-lg'>Aún no hay ofertas publicadas. ¡Vuelve pronto!🚀</p>
+    ) : (
+      sections.map((s) => (
+        <section class='mb-12'>
+          <h2 class='text-2xl font-semibold text-white mb-6'>{s.title}</h2>
+          <div class='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
+            {s.items.map((j) => (
+              <ContentCard
+                target='_blank'
+                rel='noopener noreferrer'
+                title={`${j.title} · ${j.company}`}
+                description={j.summary}
+                tags={tags(j)}
+                date={new Date(j.published_at)}
+                href={j.url}
+              />
+            ))}
+          </div>
+        </section>
+      ))
+    )
+  }
+  <p class='text-center text-sm text-gray-500'>
+    Los resúmenes son de Share IT. Cada oferta enlaza a su publicación original.
+  </p>
+</Layout>

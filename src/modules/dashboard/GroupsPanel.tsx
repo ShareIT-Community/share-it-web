@@ -11,8 +11,9 @@ import { FiMove } from 'react-icons/fi'
 import { normalizeSearch } from './search'
 import EventsPanel from './EventsPanel'
 import ResourcesPanel from './ResourcesPanel'
+import JobsPanel from './JobsPanel'
 import { API, useCrud } from './useCrud'
-import type { Admin, EventItem, Group, GroupBody, Referent, Resource, Tag } from './types'
+import type { Admin, EventItem, Group, GroupBody, JobOffer, Referent, Resource, Tag } from './types'
 
 const KEY = 'panel_token'
 
@@ -32,6 +33,8 @@ export default function GroupsPanel() {
 	const [resources, setResources] = useState<Resource[]>([])
 	const [tags, setTags] = useState<Tag[]>([])
 	const [resourcesState, setResourcesState] = useState<DashboardLoadState>('loading')
+	const [jobs, setJobs] = useState<JobOffer[]>([])
+	const [jobsState, setJobsState] = useState<DashboardLoadState>('loading')
 	/** Working order while reordering; null = not reordering. */
 	const [draft, setDraft] = useState<Group[] | null>(null)
 	const [saving, setSaving] = useState(false)
@@ -55,6 +58,7 @@ export default function GroupsPanel() {
 		setEvents([])
 		setResources([])
 		setTags([])
+		setJobs([])
 		setEditing(undefined)
 		setDraft(null)
 	}
@@ -71,6 +75,7 @@ export default function GroupsPanel() {
 		setAdminsState('loading')
 		setEventsState('loading')
 		setResourcesState('loading')
+		setJobsState('loading')
 		fetch(`${API}/groups`)
 			.then((r) => (r.ok ? r.json() : Promise.reject()))
 			.then((data: Group[]) => {
@@ -115,6 +120,15 @@ export default function GroupsPanel() {
 				setResourcesState('ready')
 			})
 			.catch(() => { if (active) { setResourcesState('error'); notifyError('No se pudieron cargar los recursos') } })
+		// shortcut: one page of 100 (the API max); paginate when the board passes 100 offers.
+		fetch(`${API}/jobs?per_page=100`)
+			.then((r) => (r.ok ? r.json() : Promise.reject()))
+			.then((page: { items: JobOffer[] }) => {
+				if (!active) return
+				setJobs(page.items)
+				setJobsState('ready')
+			})
+			.catch(() => { if (active) { setJobsState('error'); notifyError('No se pudieron cargar las ofertas') } })
 		return () => { active = false }
 	}, [token, reload])
 
@@ -179,8 +193,10 @@ export default function GroupsPanel() {
 	}
 
 	return (
-		<DashboardShell section={tab} onSectionChange={(section) => { setTab(section); setQuery('') }} onLogout={() => logout()} groupCount={groupsState === 'ready' ? groups.length : undefined} referentCount={referentsState === 'ready' ? referents.length : undefined} adminCount={adminsState === 'ready' ? admins.length : undefined} eventCount={eventsState === 'ready' ? events.length : undefined} resourceCount={resourcesState === 'ready' ? resources.length : undefined}>
-			{tab === 'resources' ? (
+		<DashboardShell section={tab} onSectionChange={(section) => { setTab(section); setQuery('') }} onLogout={() => logout()} groupCount={groupsState === 'ready' ? groups.length : undefined} referentCount={referentsState === 'ready' ? referents.length : undefined} adminCount={adminsState === 'ready' ? admins.length : undefined} eventCount={eventsState === 'ready' ? events.length : undefined} resourceCount={resourcesState === 'ready' ? resources.length : undefined} jobCount={jobsState === 'ready' ? jobs.length : undefined}>
+			{tab === 'jobs' ? (
+				<JobsPanel token={token} jobs={jobs} setJobs={setJobs} onUnauthorized={() => logout('Sesión vencida')} loadState={jobsState} onRetry={retry} />
+			) : tab === 'resources' ? (
 				<ResourcesPanel token={token} resources={resources} setResources={setResources} tags={tags} onUnauthorized={() => logout('Sesión vencida')} loadState={resourcesState} onRetry={retry} />
 			) : tab === 'events' ? (
 				<EventsPanel token={token} events={events} setEvents={setEvents} onUnauthorized={() => logout('Sesión vencida')} loadState={eventsState} onRetry={retry} />
