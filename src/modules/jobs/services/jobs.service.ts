@@ -1,5 +1,8 @@
 import { API_URL } from 'src/modules/community/services/groups.service'
 
+/** Hides the public jobs page and its nav link; admins still manage offers from the dashboard. */
+export const JOBS_PUBLIC = false
+
 export type JobLanguage = 'es' | 'en'
 export type JobModality = 'remote' | 'hybrid' | 'onsite'
 export type JobSeniority = 'trainee' | 'junior' | 'semi_senior' | 'senior'

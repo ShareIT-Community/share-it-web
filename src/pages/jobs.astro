@@ -3,6 +3,7 @@ import Layout from 'src/modules/global/layouts/Layout.astro'
 import ContentCard from 'src/modules/global/components/CustomCard/ContentCard.astro'
 import {
   fetchJobs,
+  JOBS_PUBLIC,
   isSeniority,
   MODALITY_LABEL,
   SENIORITY_LABEL,
@@ -12,6 +13,9 @@ import {
 
 // Rendered per request so new offers show up without a rebuild.
 export const prerender = false
+
+// A server page cannot rewrite to the prerendered 404, so it sends visitors home.
+if (!JOBS_PUBLIC) return Astro.redirect('/')
 
 // The search form submits ?stack=react, node.js&seniority=junior (comma-separated: "Power BI" has a space).
 const query = Astro.url.searchParams
