@@ -3,10 +3,12 @@ import { Image } from 'astro:assets'
 import Logo from 'public/images/shareit_logo_waves.png'
 import MobileMenu from 'src/modules/global/components/MobileMenu/MobileMenu.astro'
 import { JoinButton } from './JoinButton'
+import { JOBS_PUBLIC } from 'src/modules/jobs/services/jobs.service'
 
 const navItems = [
   { href: '/', text: 'Inicio' },
   { href: '/community', text: 'Comunidad' },
+  ...(JOBS_PUBLIC ? [{ href: '/jobs', text: 'Empleos' }] : []),
   { href: '/about-us', text: 'Sobre nosotros' },
 ]
 

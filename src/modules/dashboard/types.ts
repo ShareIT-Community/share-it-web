@@ -72,3 +72,9 @@ export interface Resource {
 
 /** `tags` are free-text names: the API reuses a matching tag or creates it. */
 export type ResourceBody = Pick<Resource, 'title' | 'description' | 'url'> & { tags: string[] }
+
+export type { JobOffer } from 'src/modules/jobs/services/jobs.service'
+import type { JobOffer } from 'src/modules/jobs/services/jobs.service'
+
+/** Admin offers are `source=manual`; pipeline offers keep their source and external id. */
+export type JobOfferBody = Pick<JobOffer, 'title' | 'company' | 'location' | 'modality' | 'salary' | 'summary' | 'language' | 'url'>
